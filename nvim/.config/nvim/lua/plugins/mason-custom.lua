@@ -3,7 +3,7 @@ return {
     "mason-org/mason.nvim",
     opts = {
       ensure_installed = {
-        -- Remove nil and gopls from auto-install to prevent errors
+        -- gopls is installed outside Mason and resolved from PATH.
         "stylua",
         "shfmt",
         "lua-language-server",
@@ -18,24 +18,22 @@ return {
         "typescript-language-server",
         "debugpy",
       },
-      -- Manually exclude problematic servers
-      blacklist = { "nil", "gopls" },
     },
   },
   {
     "mason-org/mason-lspconfig.nvim",
     opts = {
-      -- Configure specific servers without nil and gopls
+      -- gopls is intentionally omitted because it is managed externally.
       ensure_installed = {
         "lua_ls",
-        "bashls", 
+        "bashls",
         "terraformls",
         "yamlls",
         "jsonls",
         "marksman",
         "ts_ls",
-        "pyright",  -- Python LSP
-        "ruff",     -- Python linter/formatter (also acts as LSP)
+        "pyright", -- Python LSP
+        "ruff", -- Python linter/formatter (also acts as LSP)
       },
     },
   },

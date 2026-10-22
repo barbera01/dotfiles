@@ -4,6 +4,24 @@
 vim.g.mapleader = " "
 vim.opt.runtimepath:append(vim.fn.stdpath("data") .. "/site")
 vim.opt.clipboard = "unnamedplus"
+vim.opt.cursorline = true
+vim.opt.cursorlineopt = "number,line"
+vim.opt.smoothscroll = true
+vim.opt.termguicolors = true
+vim.opt.winborder = "rounded"
+vim.opt.fillchars = {
+  eob = " ",
+  fold = " ",
+  foldclose = "",
+  foldopen = "",
+  foldsep = " ",
+  diff = "╱",
+}
 
--- Disable problematic LSP servers in Mason
 vim.g.lazyvim_cmp = "blink.cmp"
+
+-- LazyVim defaults this to true, which disables Copilot's inline ghost-text
+-- suggestions in favor of routing them through the completion menu (via the
+-- "coding.blink" extra + blink-copilot, neither of which is set up here).
+-- We want real inline ghost text instead, so turn it back off.
+vim.g.ai_cmp = false

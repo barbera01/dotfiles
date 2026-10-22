@@ -25,7 +25,7 @@ config.cell_width = 1.0
 config.line_height = 1.0
 
 -- Window configuration
-config.window_background_opacity = 0.85
+config.window_background_opacity = 0.95
 config.window_decorations = "RESIZE" -- closest to "buttonless"
 config.window_padding = { left = 0, right = 0, top = 0, bottom = 0 }
 config.initial_cols = 250

@@ -26,10 +26,17 @@ return {
 
       element_mappings = {},
 
-      -- Single RIGHT-side inspector panel only. The bottom is intentionally
-      -- left free for the interactive dlv terminal opened by <leader>dg, so the
-      -- two don't fight (that overlap was the "UI mess"). The repl/console can
-      -- still be floated on demand: <leader>dfc (console) / <leader>dfr (repl).
+      -- Two layouts, opened together per-session (see open_layouts below):
+      --
+      -- layout 1 (right, vertical) — scopes/watches/breakpoints/stacks, same
+      -- as before, opened for every language.
+      --
+      -- layout 2 (bottom, horizontal) — console only. This is the real
+      -- terminal buffer runInTerminal writes to for console =
+      -- "integratedTerminal" configs, so print() output AND input() prompts
+      -- show up here (focus the pane, press `i` to type, same as Go's
+      -- interactive terminal). Only opened for python sessions, so it can't
+      -- collide with <leader>dg's bottom dlv terminal for Go.
       layouts = {
         {
           elements = {
@@ -40,6 +47,13 @@ return {
           },
           size = 60,
           position = "right",
+        },
+        {
+          elements = {
+            { id = "console", size = 1.0 },
+          },
+          size = 15,
+          position = "bottom",
         },
       },
 
@@ -107,8 +121,30 @@ return {
       end,
     })
 
-    dap.listeners.after.event_initialized["dapui_config"] = function()
-      dapui.open()
+    -- Which docked layouts a session should use: right panel (1) always;
+    -- bottom console (2) only for Python — Go's <leader>dg interactive
+    -- terminal needs the bottom left free.
+    local function layouts_for(session)
+      if session and session.config and session.config.type == "python" then
+        return { 1, 2 }
+      end
+      return { 1 }
+    end
+
+    local function open_layouts(session)
+      for _, idx in ipairs(layouts_for(session)) do
+        dapui.open({ layout = idx })
+      end
+    end
+
+    local function toggle_layouts(session)
+      for _, idx in ipairs(layouts_for(session)) do
+        dapui.toggle({ layout = idx })
+      end
+    end
+
+    dap.listeners.after.event_initialized["dapui_config"] = function(session)
+      open_layouts(session)
       vim.notify("Debug session started", vim.log.levels.INFO)
     end
 
@@ -121,7 +157,7 @@ return {
     end
 
     local function focus_dap_console()
-      dapui.open({ layout = 2 })
+      open_layouts(dap.session())
 
       for _, win in ipairs(vim.api.nvim_list_wins()) do
         local buf = vim.api.nvim_win_get_buf(win)
@@ -138,7 +174,7 @@ return {
       vim.notify("DAP console is not open yet", vim.log.levels.WARN)
     end
 
-    vim.keymap.set("n", "<leader>du", function() dapui.toggle() end,                    { desc = "Toggle Debug UI" })
+    vim.keymap.set("n", "<leader>du", function() toggle_layouts(dap.session()) end, { desc = "Toggle Debug UI" })
     vim.keymap.set("n", "<leader>de", function() dapui.eval() end,                      { desc = "Evaluate Expression" })
     vim.keymap.set("v", "<leader>de", function() dapui.eval() end,                      { desc = "Evaluate Selection" })
     vim.keymap.set("n", "<leader>df", function() dapui.float_element() end,             { desc = "Float Debug Element" })
@@ -150,8 +186,9 @@ return {
     vim.keymap.set("n", "<leader>dfr", function() dapui.float_element("repl") end,      { desc = "Float Debug REPL" })
     vim.keymap.set("n", "<leader>dh", function() require("dap.ui.widgets").hover() end, { desc = "Debug Hover Info" })
     vim.keymap.set("n", "<leader>dR", function()
+      local session = dap.session()
       dapui.close()
-      vim.defer_fn(function() dapui.open() end, 100)
+      vim.defer_fn(function() open_layouts(session) end, 100)
     end, { desc = "Reset Debug Layout" })
   end,
 }

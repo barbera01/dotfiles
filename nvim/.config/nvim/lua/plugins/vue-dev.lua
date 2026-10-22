@@ -24,6 +24,13 @@ return {
         },
         -- Vue LSP (Volar)
         volar = {},
+
+        -- vtsls is installed via Mason (leftover from an earlier experiment)
+        -- but this config isn't set up to use it. Left enabled, Mason
+        -- auto-enables it for any TS/JS filetype it's installed for, so it
+        -- was attaching alongside ts_ls on every JS/TS buffer — two LSPs
+        -- racing to supply completions for the same file.
+        vtsls = { enabled = false },
       },
     },
   },

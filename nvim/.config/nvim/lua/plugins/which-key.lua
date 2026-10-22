@@ -9,7 +9,7 @@ return {
 
       { "<leader>P", group = "Posting" },
       { "<leader>C", group = "Compare/Diff" },
-      { "<leader>m", group = "MicroPython" },
+      { "<leader>m", group = "MPWrap" },
     })
 
     return opts
