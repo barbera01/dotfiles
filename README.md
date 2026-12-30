@@ -27,6 +27,16 @@ Personal dotfiles managed with [GNU Stow](https://www.gnu.org/software/stow/).
    stow -t ~ alacritty
    ```
 
+4. Enable the secret-scanning pre-commit hook (once per clone):
+
+   ```bash
+   ./scripts/setup-hooks.sh
+   ```
+
+   This installs [gitleaks](https://github.com/gitleaks/gitleaks) and
+   [pre-commit](https://pre-commit.com) if missing. Commits are then blocked when
+   staged changes look like they contain a secret.
+
 ## Packages
 
 - **alacritty** - Terminal emulator configuration
