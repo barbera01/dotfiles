@@ -9,7 +9,11 @@ return {
     "nvim-tree/nvim-web-devicons",
   },
   config = function()
-    local dap, dapui = require("dap"), require("dapui")
+    local dap = require("dap")
+    -- Must run before dapui loads: caches dap-ui's variable reads so
+    -- expanding scopes doesn't re-hit the adapter on every redraw.
+    require("config.dapui_cache").setup()
+    local dapui = require("dapui")
 
     dapui.setup({
       icons = {
@@ -19,7 +23,7 @@ return {
       },
 
       mappings = {
-        expand = { "<CR>", "<2-LeftMouse>" },
+        expand = { "<CR>", "<Space>", "<Tab>", "<2-LeftMouse>" },
         open = "o",
         remove = "d",
         edit = "e",
@@ -86,8 +90,8 @@ return {
 
       windows = { indent = 1 },
 
-      -- Allow multi-line values but capped by max_value_lines above
-      expand_lines = true,
+      -- Keep long local values from opening a hover over the source buffer.
+      expand_lines = false,
     })
 
     -- IMPORTANT: dapui.setup() (elements/console.lua) hijacks
@@ -116,6 +120,9 @@ return {
       pattern = vim.tbl_keys(dapui_border_colors),
       callback = function(args)
         local win = vim.fn.bufwinid(args.buf)
+        if win == -1 then
+          return
+        end
         vim.wo[win].winhighlight = "WinSeparator:DapUIWinSeparator_" .. args.match
         -- Use solid blocks instead of thin lines so separators stay visible
         -- against a transparent terminal background

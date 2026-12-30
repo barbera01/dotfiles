@@ -237,8 +237,31 @@ function M.setup(dap)
   -- PowerShell: powershell.nvim never shows its debug terminal on its own —
   -- when a ps1 session starts, pin it to the standard bottom slot and keep
   -- focus in the code window.
+  -- powershell.nvim deletes its debug terminal buffer (closing the window) when
+  -- a session ends. Keep it open instead, and only discard the previous one
+  -- when the next ps1 session creates a fresh terminal.
+  local kept_term_buf
+  vim.api.nvim_create_autocmd("User", {
+    pattern = "powershell.nvim-debug_term",
+    desc = "Replace the kept PowerShell debug terminal with the new session's",
+    callback = function(ev)
+      local old = kept_term_buf
+      kept_term_buf = ev.data and ev.data.buf
+      -- Closing/toggling the panel must hide the buffer, never unload it,
+      -- so the run's output survives for later inspection.
+      if kept_term_buf and vim.api.nvim_buf_is_valid(kept_term_buf) then
+        vim.bo[kept_term_buf].bufhidden = "hide"
+      end
+      if old and old ~= kept_term_buf and vim.api.nvim_buf_is_valid(old) then
+        pcall(vim.api.nvim_buf_delete, old, { force = true })
+      end
+    end,
+  })
+
   dap.listeners.after.event_initialized["ps1_show_term"] = function(session)
     if not (session.config and session.config.type == "ps1") then return end
+    -- Runs after powershell.nvim registered its on_close (set on `initialize`).
+    session.on_close["powershell.nvim"] = nil
     vim.schedule(function()
       -- already visible? (the extension terminal is a pwsh term:// buffer)
       for _, win in ipairs(vim.api.nvim_tabpage_list_wins(0)) do
@@ -262,16 +285,20 @@ function M.setup(dap)
   -- CPU forever (fmt.Scan EOF loop). Track every launched process id (DAP
   -- `process` event) and make sure it dies when the session ends or nvim exits.
   local owned_pids = {}
-  dap.listeners.after.event_process["go_kill_orphans"] = function(_, body)
-    if body and body.systemProcessId then owned_pids[body.systemProcessId] = true end
+  dap.listeners.after.event_process["go_kill_orphans"] = function(session, body)
+    if session.config and session.config.name == CFG_NAME and body and body.systemProcessId then
+      owned_pids[body.systemProcessId] = true
+    end
   end
   local function kill_owned()
-    pcall(function() require("dap").disconnect({ terminateDebuggee = true }) end)
     for pid in pairs(owned_pids) do pcall(vim.fn.system, { "kill", "-9", tostring(pid) }) end
     owned_pids = {}
   end
-  dap.listeners.after.event_terminated["go_kill_orphans"] = kill_owned
-  dap.listeners.after.event_exited["go_kill_orphans"] = kill_owned
+  local function cleanup_go(session)
+    if session.config and session.config.name == CFG_NAME then kill_owned() end
+  end
+  dap.listeners.after.event_terminated["go_kill_orphans"] = cleanup_go
+  dap.listeners.after.event_exited["go_kill_orphans"] = cleanup_go
   vim.api.nvim_create_autocmd("VimLeavePre", { callback = kill_owned, desc = "Kill orphaned dlv debuggees" })
 end
 

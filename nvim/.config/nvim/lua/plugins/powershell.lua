@@ -9,22 +9,29 @@
 -- terminal is surfaced at the standard bottom slot by the ps1 listener in
 -- lua/config/debugging.lua.
 --
--- NOTE: this replaces the lspconfig powershell_es server (disabled in
--- lua/config/lsp-config.lua) — otherwise two PSES instances fight over the
+-- NOTE: this replaces the lspconfig powershell_es server (disabled below)
+-- — otherwise two PSES instances fight over the
 -- same buffers. Bundle comes from mason (ensure_installed in
 -- lua/plugins/mason-custom.lua).
 return {
-  "TheLeoP/powershell.nvim",
-  ft = "ps1",
-  opts = {
-    bundle_path = vim.fn.stdpath("data") .. "/mason/packages/powershell-editor-services",
-    -- Wrapper that strips -NonInteractive: pwsh >= 7.4 otherwise refuses
-    -- Read-Host inside the console REPL, killing interactive debugging.
-    -- See scripts/pwsh-interactive for details.
-    shell = vim.fn.stdpath("config") .. "/scripts/pwsh-interactive",
-    settings = {
-      powershell = {
-        codeFormatting = { preset = "OTBS" },
+  {
+    "neovim/nvim-lspconfig",
+    opts = {
+      servers = { powershell_es = { enabled = false } },
+    },
+  },
+  {
+    "TheLeoP/powershell.nvim",
+    ft = "ps1",
+    dependencies = { "mfussenegger/nvim-dap" },
+    opts = {
+      bundle_path = vim.fn.stdpath("data") .. "/mason/packages/powershell-editor-services",
+      -- Keep compatibility with plugin versions passing -NonInteractive.
+      shell = vim.fn.stdpath("config") .. "/scripts/pwsh-interactive",
+      settings = {
+        powershell = {
+          codeFormatting = { preset = "OTBS" },
+        },
       },
     },
   },

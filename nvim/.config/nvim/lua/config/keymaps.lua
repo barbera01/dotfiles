@@ -112,9 +112,44 @@ vim.keymap.set("n", "<leader>du", function()
   require("dapui").toggle()
 end, { silent = true, desc = "Toggle Debug UI" })
 
-vim.keymap.set({ "n", "v" }, "<leader>de", function()
+vim.keymap.set("n", "<leader>de", function()
+  -- PowerShell's '$' is not normally part of <cword>.
+  if vim.bo.filetype == "ps1" then
+    local line = vim.api.nvim_get_current_line()
+    local col = vim.api.nvim_win_get_cursor(0)[2] + 1
+    local start = 1
+    while true do
+      local first, last = line:find("%$[%w_:]+", start)
+      if not first then
+        break
+      end
+      if col >= first and col <= last then
+        require("dapui").eval(line:sub(first, last))
+        return
+      end
+      start = last + 1
+    end
+  end
   require("dapui").eval()
-end, { silent = true, desc = "🔍 Evaluate expression/selection" })
+end, { silent = true, desc = "🔍 Evaluate expression" })
+
+vim.keymap.set("v", "<leader>de", function()
+  require("dapui").eval()
+end, { silent = true, desc = "🔍 Evaluate selection" })
+
+vim.keymap.set("n", "<leader>ds", function()
+  require("dapui").open()
+  for _, win in ipairs(vim.api.nvim_tabpage_list_wins(0)) do
+    if vim.bo[vim.api.nvim_win_get_buf(win)].filetype == "dapui_scopes" then
+      vim.api.nvim_set_current_win(win)
+      return
+    end
+  end
+end, { silent = true, desc = "Focus Debug Locals" })
+
+vim.keymap.set("n", "<leader>dS", function()
+  require("dapui").float_element("scopes", { enter = true })
+end, { silent = true, desc = "Floating Debug Locals" })
 
 vim.keymap.set("n", "<leader>dh", function()
   require("dap.ui.widgets").hover()

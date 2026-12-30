@@ -5,6 +5,10 @@ return {
     opts = {
       ensure_installed = {
         "powershell",
+        "css",
+        "scss",
+        "vue",
+        "svelte",
       },
     },
   },
