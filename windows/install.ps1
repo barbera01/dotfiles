@@ -32,3 +32,6 @@ Install-Link "$repo\nvim\.config\nvim" (Join-Path $env:LOCALAPPDATA 'nvim')
 Install-Link "$repo\powershell\.config\powershell\shared-profile.ps1" (Join-Path $HOME '.config\powershell\shared-profile.ps1')
 # the stub must sit where this host looks for its profile (OneDrive-redirected Documents is common)
 Install-Link "$repo\powershell\.config\powershell\profile.ps1" $PROFILE.CurrentUserAllHosts
+
+Install-Link "$repo\starship\.config\starship.toml" (Join-Path $HOME '.config\starship.toml')
+Install-Link "$repo\wezterm\.wezterm.lua" (Join-Path $HOME '.wezterm.lua')

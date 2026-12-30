@@ -31,7 +31,9 @@ Personal dotfiles managed with [GNU Stow](https://www.gnu.org/software/stow/).
 
 - **alacritty** - Terminal emulator configuration
 - **btop** - System resource monitor
-- **nvim** - LazyVim config
+- **nvim** - LazyVim config (this branch: the Windows machine's config)
+- **starship** - prompt
+- **wezterm** - terminal
 - **powershell** - PowerShell 5.1 + 7 shared profile (`~/.config/powershell`)
 
 ## Usage

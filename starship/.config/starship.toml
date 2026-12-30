@@ -1,0 +1,157 @@
+
+# Catppuccin Mocha — Azure / cloud-native powerline theme
+# Powerline style; requires a Nerd Font.
+# Separator glyphs use Unicode escapes:
+# \uE0B0 = right separator
+# \uE0B2 = left separator
+# \uE0B4 = right rounded cap
+# \uE0B6 = left rounded cap
+
+"$schema" = 'https://starship.rs/config-schema.json'
+
+palette = "catppuccin_mocha"
+
+format = """\
+$kubernetes\
+$azure\
+$line_break\
+[\uE0B6](mauve)\
+$username\
+$hostname\
+[\uE0B0](fg:mauve bg:peach)\
+$directory\
+[\uE0B0](fg:peach bg:green)\
+$git_branch\
+$git_status\
+[\uE0B0](fg:green bg:surface1)\
+$status\
+[\uE0B4](surface1)\
+$fill\
+$shell\
+$time\
+$line_break\
+$character"""
+
+add_newline = true
+
+# ─── Palette ──────────────────────────────────────────────────────────
+[palettes.catppuccin_mocha]
+rosewater = "#f5e0dc"
+flamingo  = "#f2cdcd"
+pink      = "#f5c2e7"
+mauve     = "#cba6f7"
+red       = "#f38ba8"
+maroon    = "#eba0ac"
+peach     = "#fab387"
+yellow    = "#f9e2af"
+green     = "#a6e3a1"
+teal      = "#94e2d5"
+sky       = "#89dceb"
+sapphire  = "#74c7ec"
+blue      = "#89b4fa"
+lavender  = "#b4befe"
+text      = "#cdd6f4"
+subtext1  = "#bac2de"
+overlay0  = "#6c7086"
+surface1  = "#45475a"
+surface0  = "#313244"
+base      = "#1e1e2e"
+crust     = "#11111b"
+
+# ─── Session: user@host ───────────────────────────────────────────────
+[username]
+show_always = true
+style_user = "fg:crust bg:mauve"
+style_root = "fg:crust bg:mauve"
+format = '[ $user]($style)'
+
+[hostname]
+ssh_only = false
+style = "fg:crust bg:mauve"
+format = '[$ssh_symbol@$hostname ]($style)'
+ssh_symbol = "\U000F08C0 "
+
+# ─── Path ─────────────────────────────────────────────────────────────
+[directory]
+style = "fg:crust bg:peach"
+format = '[  $path ]($style)'
+truncation_length = 3
+truncation_symbol = "…/"
+read_only = " \uF023 "
+read_only_style = "fg:crust bg:peach"
+
+# ─── Git ──────────────────────────────────────────────────────────────
+[git_branch]
+symbol = "\uE725 "
+style = "fg:crust bg:green"
+format = '[ $symbol$branch ]($style)'
+
+[git_status]
+style = "fg:crust bg:green"
+format = '[($all_status$ahead_behind )]($style)'
+conflicted = "\u2694 "
+ahead = "⇡${count} "
+behind = "⇣${count} "
+diverged = "⇕⇡${ahead_count}⇣${behind_count} "
+untracked = "?${count} "
+stashed = "\uEB4B ${count} "
+modified = "\uF044 ${count} "
+staged = "\uF046 ${count} "
+renamed = "»${count} "
+deleted = "\uF014 ${count} "
+
+# ─── Status (exit code) ───────────────────────────────────────────────
+[status]
+style = "fg:text bg:surface1"
+format = '[ $symbol ]($style)'
+symbol = "[\uF00D](fg:red bg:surface1) "
+success_symbol = "[\uF42E](fg:green bg:surface1)"
+not_executable_symbol = "[\uF05E](fg:peach bg:surface1) "
+not_found_symbol = "[\uF128](fg:peach bg:surface1) "
+sigint_symbol = "[\uF04D](fg:red bg:surface1) "
+signal_symbol = "[\u26A1](fg:yellow bg:surface1) "
+map_symbol = true
+disabled = false
+
+# ─── Right-aligned filler ─────────────────────────────────────────────
+[fill]
+symbol = " "
+
+# ─── Shell indicator ──────────────────────────────────────────────────
+# Mauve segment that transitions directly into the clock.
+[shell]
+disabled = false
+bash_indicator = "󰆍 bash"
+zsh_indicator = "󰆍 zsh"
+powershell_indicator = "󰨊 powershell"
+pwsh_indicator = "󰨊 pwsh"
+cmd_indicator = "󰆍 cmd"
+fish_indicator = "󰈺 fish"
+nu_indicator = "󰆍 nu"
+unknown_indicator = "󰆍 shell"
+format = "[\uE0B2](mauve)[ $indicator ](fg:crust bg:mauve)"
+
+# ─── Clock ────────────────────────────────────────────────────────────
+# Joined to the shell using a powerline separator.
+[time]
+disabled = false
+time_format = "%H:%M:%S"
+format = "[\uE0B0](fg:mauve bg:surface0)[ \uE641 $time ](fg:subtext1 bg:surface0)[\uE0B4](surface0)"
+
+# ─── Top line: Kubernetes + Azure ─────────────────────────────────────
+[kubernetes]
+disabled = false
+symbol = "\U000F0830 "
+style = "fg:crust bg:sapphire"
+format = '[](sapphire)[ $symbol $context( - $namespace) ]($style)[](fg:sapphire bg:blue)'
+
+[azure]
+disabled = false
+symbol = "\U000F0805 "
+style = "fg:crust bg:blue"
+format = '[ $symbol $subscription ]($style)[](blue)'
+
+# ─── Prompt character (third line) ────────────────────────────────────
+[character]
+success_symbol = "[\u276F](bold green)"
+error_symbol = "[\u276F](bold red)"

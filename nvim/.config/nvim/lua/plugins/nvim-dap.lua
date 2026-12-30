@@ -1,126 +1,29 @@
+-- Core DAP behavior. Adapters/configurations belong in language-specific files.
 return {
-  "mfussenegger/nvim-dap",
-  config = function()
-    local dap = require("dap")
-
-    -- === PowerShell Configuration ===
-    -- Note: PowerShell debugging in nvim-dap is limited. Consider using VS Code for full PowerShell debugging.
-    -- This configuration will disable PowerShell DAP for now.
-    -- Uncomment and configure properly if you have a working PowerShell debug adapter.
-    
-    -- dap.adapters.powershell = {
-    --   type = "executable",
-    --   command = "pwsh",
-    --   args = { "-Command", "-" }
-    -- }
-    
-    -- dap.configurations.ps1 = {
-    --   {
-    --     type = "powershell",
-    --     request = "launch",
-    --     name = "Launch PowerShell script",
-    --     script = "${file}",
-    --     cwd = "${workspaceFolder}",
-    --   },
-    -- }
-
-    -- === Go Configuration ===
-    dap.adapters.go = {
-
-      type = "server",
-      port = "${port}",
-      executable = {
-        command = "dlv",
-        args = { "dap", "-l", "127.0.0.1:${port}" },
-      },
-    }
-
-    dap.configurations.go = {
-      {
-        type = "go",
-        name = "Debug Current File",
-        request = "launch",
-        program = "${file}",
-      },
-      {
-
-        type = "go",
-        name = "Debug Package",
-        request = "launch",
-        program = "./${relativeFileDirname}",
-      },
-
-      {
-        type = "go",
-        name = "Attach to Process",
-        request = "attach",
-        processId = require("dap.utils").pick_process,
-      },
-      {
-        type = "go",
-        name = "Test Current File",
-        request = "launch",
-        mode = "test",
-        program = "${file}",
-      },
-      {
-        type = "go",
-        name = "Test Package",
-        request = "launch",
-        mode = "test",
-        program = "./${relativeFileDirname}",
-      },
-    }
-
-    -- === Bash Configuration ===
-    dap.adapters.bashdb = {
-      type = "executable",
-      command = "node",
-      args = { vim.fn.stdpath("data") .. "/mason/packages/bash-debug-adapter/extension/out/bashDebug.js" },
-    }
-
-    dap.configurations.sh = {
-      {
-        type = "bashdb",
-        request = "launch",
-        name = "Launch Bash script",
-        showDebugOutput = true,
-        pathBashdb = vim.fn.stdpath("data") .. "/mason/packages/bash-debug-adapter/extension/bashdb_dir/bashdb",
-        pathBashdbLib = vim.fn.stdpath("data") .. "/mason/packages/bash-debug-adapter/extension/bashdb_dir",
-        trace = true,
-        file = "${file}",
-        program = "${file}",
-        cwd = "${workspaceFolder}",
-        pathCat = "cat",
-        pathBash = "/opt/homebrew/bin/bash",
-        pathMkfifo = "mkfifo",
-        pathPkill = "pkill",
-        args = {},
-        env = {},
-        terminalKind = "integrated",
-      },
-      {
-        type = "bashdb",
-        request = "launch", 
-        name = "Launch Bash script with args",
-        showDebugOutput = true,
-        pathBashdb = vim.fn.stdpath("data") .. "/mason/packages/bash-debug-adapter/extension/bashdb_dir/bashdb",
-        pathBashdbLib = vim.fn.stdpath("data") .. "/mason/packages/bash-debug-adapter/extension/bashdb_dir",
-        trace = true,
-        file = "${file}",
-        program = "${file}",
-        cwd = "${workspaceFolder}",
-        pathCat = "cat",
-        pathBash = "/opt/homebrew/bin/bash",
-        pathMkfifo = "mkfifo", 
-        pathPkill = "pkill",
-        args = function()
-          return vim.split(vim.fn.input("Arguments: ", ""), " ")
-        end,
-        env = {},
-        terminalKind = "integrated",
-      },
-    }
-
-  end,
+  {
+    "mfussenegger/nvim-dap",
+    keys = {
+      { "<F5>", function() require("config.debugging").continue_or_start() end, desc = "Start/Continue Debug" },
+      { "<F10>", function() require("dap").step_over() end, desc = "DAP Step Over" },
+      { "<F11>", function() require("dap").step_into() end, desc = "DAP Step Into" },
+      { "<F12>", function() require("dap").step_out() end, desc = "DAP Step Out" },
+      { "<leader>dd", function() require("config.debugging").continue_or_start() end, desc = "Debug current file" },
+      { "<leader>dc", function() require("config.debugging").continue_or_start() end, desc = "Continue (or start)" },
+      { "<leader>dD", function() require("config.debugging").continue_or_start() end, desc = "Select debug configuration" },
+      { "<leader>db", function() require("dap").toggle_breakpoint() end, desc = "Toggle Breakpoint" },
+      { "<leader>dB", function() require("dap").set_breakpoint(vim.fn.input("Breakpoint condition: ")) end, desc = "Conditional Breakpoint" },
+      { "<leader>dj", function() require("dap").step_over() end, desc = "Step Over" },
+      { "<leader>di", function() require("dap").step_into() end, desc = "Step Into" },
+      { "<leader>do", function() require("dap").step_out() end, desc = "Step Out" },
+      { "<leader>dC", function() require("dap").run_to_cursor() end, desc = "Run to Cursor" },
+      { "<leader>dp", function() require("dap").pause() end, desc = "Pause" },
+      { "<leader>dR", function() require("dap").restart() end, desc = "Restart Debug" },
+      { "<leader>dx", function() require("dap").terminate() end, desc = "Terminate Debug" },
+    },
+    config = function()
+      vim.fn.sign_define("DapBreakpoint", { text = "●", texthl = "DiagnosticSignError" })
+      vim.fn.sign_define("DapBreakpointCondition", { text = "◉", texthl = "DiagnosticSignWarn" })
+      vim.fn.sign_define("DapStopped", { text = "▶", texthl = "DiagnosticSignInfo", linehl = "Visual" })
+    end,
+  },
 }
