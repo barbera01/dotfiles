@@ -31,6 +31,8 @@ Personal dotfiles managed with [GNU Stow](https://www.gnu.org/software/stow/).
 
 - **alacritty** - Terminal emulator configuration
 - **btop** - System resource monitor
+- **nvim** - LazyVim config
+- **powershell** - PowerShell 5.1 + 7 shared profile (`~/.config/powershell`)
 
 ## Usage
 
@@ -72,3 +74,14 @@ stow -R -t ~ <package-name>
 Each package directory mirrors the structure of your home directory. When you run `stow <package>`, it creates symlinks from your home directory to the files in this repo.
 
 For example, `alacritty/.config/alacritty/alacritty.toml` symlinks to `~/.config/alacritty/alacritty.toml`.
+
+## Windows
+
+GNU Stow isn't available natively on Windows. Run `windows/install.ps1` instead, from both
+`powershell.exe` (5.1) and `pwsh` (7). It links nvim to `%LOCALAPPDATA%\nvim` and the PowerShell
+profiles to wherever each host looks for them.
+
+## Machine-specific config
+
+Anything per-machine or work-specific goes in the untracked `~/.config/powershell/local.ps1`
+(PowerShell) or `local.zsh` (zsh). Never commit credentials; this repo is on GitHub.
