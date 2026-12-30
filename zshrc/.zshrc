@@ -1,6 +1,6 @@
 
 # --- WSL Windows user (used by freelens, kube-sync-win, etc.) ---
-WIN_USER="${WIN_USER:-AndyBarber}"
+WIN_USER="${WIN_USER:-barbera}"
 WIN_HOME="/mnt/c/Users/$WIN_USER"
 
 if [ -f "$HOME/.zshrc-env-sec" ]; then
@@ -17,9 +17,9 @@ plugins=(git)
 source "$ZSH/oh-my-zsh.sh"
 
 # --- Modular config (loaded after OMZ so functions/completions are available) ---
-for file in "$HOME/.config/zsh/"*.zsh; do
-  source "$file"
-done
+#for file in "$HOME/.config/zsh/"*.zsh; do
+#  source "$file"
+#done
 
 # --- Modern PATH management ---
 # Use zsh deduplication
@@ -28,6 +28,7 @@ typeset -U PATH
 # Base user tools
 PATH="$HOME/.local/bin:$PATH"
 PATH="${KREW_ROOT:-$HOME/.krew}/bin:$PATH"
+
 PATH="$HOME/.tfenv/bin:$PATH"
 
 # Go
@@ -38,8 +39,8 @@ PATH="$HOME/go/bin:$PATH"
 PATH="/opt/nvim-linux-x86_64/bin:$PATH"
 
 # .NET
-export DOTNET_ROOT="$HOME/.dotnet"
-PATH="$HOME/.dotnet:$PATH"
+export DOTNET_ROOT="/usr/lib/dotnet"
+PATH="$HOME/.dotnet/tools:$PATH"
 
 # Development tooling
 PATH="$HOME/.opencode/bin:$PATH"
@@ -86,7 +87,7 @@ if [ -z "$SSH_AUTH_SOCK" ]; then
 fi
 
 posting() {
-  local COLLECTION_DIR="${POSTING_COLLECTION_DIR:-$HOME/repos/aba-sorted-github/Posting-Collections}"
+  local COLLECTION_DIR="${POSTING_COLLECTION_DIR:-$HOME/repos/tmu-devops/Posting-Collections}"
 
   command posting \
     --collection "$COLLECTION_DIR" \
@@ -132,24 +133,15 @@ az-ctx() {
       return 2
     fi
     echo "Select Azure CLI context:"
-    select AZCTX in SOR-Default SOR-COM ABA ABA-DEV ABA-Home-Cloud SOR-Admin-default none; do
+    select AZCTX in TMU-Dev ABA ABA-DEV ABA-Home-Cloud none; do
       [[ -n "${AZCTX:-}" ]] || { echo "Invalid selection"; continue; }
       break
     done
   fi
 
   case "$AZCTX" in
-    SOR-Default)
-      export AZURE_CONFIG_DIR="$HOME/.azure-sor-default"
-      export KUBECONFIG="$HOME/.kube/config-sor-default"
-      ;;
-    SOR-Admin-default)
-      export AZURE_CONFIG_DIR="$HOME/.azure-sor-admin-default"
-      export KUBECONFIG="$HOME/.kube/config-sor-admin-default"
-      ;;
-    SOR-COM)
-      export AZURE_CONFIG_DIR="$HOME/.azure-sor-com"
-      export KUBECONFIG="$HOME/.kube/config-sor-com"
+    TMU-Dev)
+      export AZURE_CONFIG_DIR="$HOME/.azure-tmu-ultima-dev"
       ;;
     ABA)
       export AZURE_CONFIG_DIR="$HOME/.azure-ABA"
@@ -170,7 +162,7 @@ az-ctx() {
       ;;
     *)
       echo "Unknown context: $AZCTX"
-      echo "Valid: SOR-Default | SOR-COM | ABA | ABA-DEV | ABA-Home-Cloud | SOR-Admin-default | none"
+      echo "Valid: UltimaDev|ABA | ABA-DEV | ABA-Home-Cloud | none"
       return 1
       ;;
   esac
@@ -409,7 +401,6 @@ bw-unlock() {
 
   echo "Vault unlocked 🔓"
 }
-alias podman=podman.exe
 export BROWSER="/mnt/c/Program Files (x86)/Microsoft/Edge/Application/msedge.exe"
 
 # --- HackerRank / interview prep helpers (optional) ---
@@ -428,5 +419,14 @@ export PATH=$(echo "$PATH" | tr ':' '\n' | grep -v '/mnt/c/Users/AndyBarber/AppD
 alias lzd-RT0='DOCKER_HOST=ssh://user@racetrack-0 lazydocker'
 alias lzd-RT1='DOCKER_HOST=ssh://user@racetrack-1 lazydocker'
 
-# Fix Wayland clipboard for nvim/wl-clipboard under WSLg (real socket lives here, not /run/user/$UID)
-export XDG_RUNTIME_DIR=/mnt/wslg/runtime-dir
+
+# WSLg: keep a sane XDG_RUNTIME_DIR (0700, owned by us) so .NET/pwsh named mutexes work,
+# and link the Wayland socket in from /mnt/wslg so nvim/wl-clipboard still work
+export XDG_RUNTIME_DIR=/run/user/$UID
+for f in /mnt/wslg/runtime-dir/wayland-0{,.lock}; do
+  [[ -e $f && ! -e $XDG_RUNTIME_DIR/${f:t} ]] && ln -s "$f" "$XDG_RUNTIME_DIR/${f:t}"
+done
+export PATH=$PATH:/usr/local/go/bin:$HOME/go/bin
+export PATH="$HOME/.local/npm/bin:$PATH"
+export PATH="/usr/local/go/bin:$HOME/go/bin:$PATH"
+export SCOPEOUT_VKM_API_KEY=tttt
