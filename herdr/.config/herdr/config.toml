@@ -2,6 +2,9 @@ onboarding = false
 # herdr configuration
 # Keybindings tuned to match ~/.tmux.conf as closely as herdr's action model allows.
 
+[terminal]
+default_shell = "/usr/bin/zsh"
+
 [keys]
 # Prefix matches your tmux.conf (set -g prefix C-b / bind C-b send-prefix).
 prefix = "ctrl+b"
@@ -102,3 +105,8 @@ type = "plugin_action"                 # must be plugin_action (not plugin_pane)
 command = "synchronize-panes.broadcast"
 description = "broadcast a command to all panes in this Bab"
 
+[ui.sound]
+enabled = true
+
+[ui.toast]
+delivery = "herdr"
